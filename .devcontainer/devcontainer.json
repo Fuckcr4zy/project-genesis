@@ -1,0 +1,1 @@
+{"customizations":{"vscode":{"extensions":["ms-python.python"]}},"forwardPorts":[8000],"image":"mcr.microsoft.com/devcontainers/python:3.12","name":"PROJECT GENESIS","portsAttributes":{"8000":{"label":"Genesis API","onAutoForward":"notify"}},"postCreateCommand":"bash scripts/setup-codespaces.sh"}
