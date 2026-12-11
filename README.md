@@ -141,11 +141,11 @@ na auditoria — nenhum escondido.
 
 ## CI — GitHub Actions ✅
 
-Workflow em `.github/workflows/ci.yml`: roda a cada push e PR na `main`,
+Workflow em `.github/workflows/ci.yml`: roda a cada push e PR na `master`,
 em Python 3.11 e 3.12 — `pip check`, compilação e `pytest -q`.
-Validado localmente: **26 passed**. O CI só passa a rodar de verdade
-quando o repositório existir no GitHub (falta criar em github.com/new
-e dar `git push`).
+Validado localmente: **26 passed**. Repositório já no GitHub
+(https://github.com/Fuckcr4zy/project-genesis); o CI passa a rodar
+a cada push após este alinhamento de branch.
 
 ## Roadmap
 
