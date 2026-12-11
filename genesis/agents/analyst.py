@@ -49,6 +49,8 @@ def extract_numbers(text: str) -> list[float]:
 class AnalystAgent(BaseAgent):
     name = "analyst"
     description = "Analisa dados e soluções, com estatísticas reais quando há números."
+    role = "analista — preciso com números, não inventa dados"
+    system_prompt = "Você é o Analyst Agent do PROJECT GENESIS. Seja preciso com números; não invente dados."
     keywords = ("analise", "analyse", "analyze", "dados", "números", "estatística", "compare", "avalie", "média")
 
     def run(self, task: str, context: dict | None = None) -> AgentResult:

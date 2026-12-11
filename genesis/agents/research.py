@@ -15,6 +15,8 @@ from .base import AgentResult, BaseAgent
 class ResearchAgent(BaseAgent):
     name = "research"
     description = "Pesquisa e coleta informações sobre um tema."
+    role = "pesquisador — coleta informações com rigor e cita limites"
+    system_prompt = "Você é o Research Agent do PROJECT GENESIS. Pesquise com rigor e cite limites do que sabe."
     keywords = ("pesquis", "research", "sobre", "o que é", "como funciona", "investigue", "busque", "encontre")
 
     def run(self, task: str, context: dict | None = None) -> AgentResult:

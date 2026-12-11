@@ -3,45 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROJECT GENESIS — Fase 1</title>
+<title>PROJECT GENESIS — Fase 3</title>
 <style>
-  body{font-family:system-ui,sans-serif;background:#0b0b12;color:#e8e8f0;max-width:720px;margin:0 auto;padding:24px}
-  h1{font-size:28px} .tag{color:#9d7bff}
+  body{font-family:system-ui,sans-serif;background:#0b0b12;color:#e8e8f0;max-width:760px;margin:0 auto;padding:24px}
+  h1{font-size:28px} h2{font-size:20px;margin-top:28px} .tag{color:#9d7bff}
   textarea,input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#171724;color:#fff;font-size:16px}
   button{padding:12px 20px;border-radius:10px;border:0;background:#7c5cff;color:#fff;font-size:16px;cursor:pointer;margin-top:12px}
+  button.secondary{background:#333}
   pre{white-space:pre-wrap;background:#171724;padding:16px;border-radius:10px}
-  small{color:#999}
+  table{width:100%;border-collapse:collapse} td,th{padding:8px;border-bottom:1px solid #333;text-align:left;font-size:14px}
+  small{color:#999} .pill{padding:2px 8px;border-radius:8px;background:#222;font-size:12px}
+  .pill.ok{background:#1d4d2b} .pill.dev{background:#4d3a1d}
 </style>
 </head>
 <body>
-<h1>PROJECT GENESIS <span class="tag">👽 Fase 1 — Fundação</span></h1>
-<p>IA coletiva, modular e open source. Sem API paga obrigatória — Ollama local ou modo offline.</p>
-<label>Tarefa</label>
-<textarea id="task" rows="3">analise os números: 10, 20, 30, 100</textarea>
-<label>Agente</label>
-<select id="agent">
-  <option value="auto">auto (o Core decide)</option>
-  <option value="research">research</option>
-  <option value="developer">developer</option>
-  <option value="analyst">analyst</option>
-  <option value="reviewer">reviewer</option>
-</select>
-<button onclick="run()">Executar tarefa</button>
-<button onclick="loadHistory()" style="background:#333">Ver evolução / propostas</button>
+<h1>PROJECT GENESIS <span class="tag">👽 Fase 3 — Inteligência Coletiva</span></h1>
+<p id="mode">Modo: verificando…</p>
+
+<h2>Agentes</h2>
+<table id="agents"><tr><td>Carregando…</td></tr></table>
+
+<h2>Tarefa — modo colaborativo</h2>
+<textarea id="task" rows="3">analise os números: 10, 20, 30, 100 e pesquise o que eles podem significar</textarea>
+<button onclick="collaborate()">Executar colaboração</button>
+<button class="secondary" onclick="runSingle()">Só um agente (modo Fase 1)</button>
 <pre id="out">Resultado aparece aqui…</pre>
+
+<h2>Histórico de colaboração</h2>
+<button class="secondary" onclick="loadHistory()">Atualizar histórico</button>
+<pre id="history">—</pre>
+
+<h2>Registro de erros</h2>
+<button class="secondary" onclick="loadErrors()">Atualizar erros</button>
+<pre id="errors">—</pre>
+
 <p><small>Docs da API: <a href="/docs" style="color:#9d7bff">/docs</a> · Saúde: <a href="/health" style="color:#9d7bff">/health</a></small></p>
 <script>
-async function run(){
+async function loadAgents(){
+  const h=await (await fetch('/health')).json();
+  document.getElementById('mode').innerHTML =
+    `Modo: <span class="pill ${h.mode==='operational'?'ok':'dev'}">${h.mode}</span> ` +
+    (h.mode==='development' ? '— sem modelo de IA operacional (Ollama fora). Análise, memória e colaboração funcionam; texto gerado não é fingido.' : '— Ollama operacional.');
+  const a=await (await fetch('/agents')).json();
+  document.getElementById('agents').innerHTML =
+    '<tr><th>Agente</th><th>Função</th><th>Modelo</th><th>Estado</th></tr>' +
+    a.agents.map(x=>`<tr><td>${x.name}</td><td>${x.role}</td><td>${x.model||'-'}</td><td><span class="pill ${x.status==='operational'?'ok':'dev'}">${x.status}</span> (${x.provider})</td></tr>`).join('');
+}
+async function collaborate(){
+  const out=document.getElementById('out'); out.textContent='Colaborando… (research → analyst → critic → reviewer → synthesizer)';
+  const r=await fetch('/collaborate',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({task:document.getElementById('task').value})});
+  const j=await r.json();
+  out.textContent=`Colaboração ${j.task_id} · modo ${j.mode} · qualidade ${j.quality} · critic: ${j.critic_verdict} · rodadas: ${j.rounds_used}\n\n${j.final_output}`;
+  loadHistory();
+}
+async function runSingle(){
   const out=document.getElementById('out'); out.textContent='Executando…';
   const r=await fetch('/task',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({task:document.getElementById('task').value,agent:document.getElementById('agent').value})});
-  const j=await r.json();
-  out.textContent=JSON.stringify(j,null,2);
+    body:JSON.stringify({task:document.getElementById('task').value,agent:'auto'})});
+  out.textContent=JSON.stringify(await r.json(),null,2);
 }
 async function loadHistory(){
-  const out=document.getElementById('out'); out.textContent='Carregando…';
-  const r=await fetch('/evolution/history'); out.textContent=JSON.stringify(await r.json(),null,2);
+  const r=await fetch('/collaborations'); const j=await r.json();
+  document.getElementById('history').textContent = j.collaborations.length
+    ? j.collaborations.map(c=>`${c.task_id} · ${c.task.slice(0,80)} · qualidade ${c.quality} · ${c.mode}`).join('\n')
+    : 'Nenhuma colaboração ainda.';
 }
+async function loadErrors(){
+  const r=await fetch('/errors'); const j=await r.json();
+  document.getElementById('errors').textContent = j.errors.length
+    ? j.errors.map(e=>e.detail).join('\n') : 'Nenhum erro registrado.';
+}
+loadAgents(); loadHistory(); loadErrors();
 </script>
 </body>
 </html>

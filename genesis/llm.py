@@ -32,6 +32,10 @@ class BaseProvider:
         raise NotImplementedError
 
 
+_AVAILABILITY_CACHE: dict[str, tuple[float, bool]] = {}
+_AVAILABILITY_TTL = 10.0  # segundos — evita 6 checagens HTTP por Core criado
+
+
 class OllamaProvider(BaseProvider):
     """Modelo local via Ollama — https://ollama.com — gratuito."""
 
@@ -42,11 +46,19 @@ class OllamaProvider(BaseProvider):
         self.model = model or settings.ollama_model
 
     def is_available(self) -> bool:
+        import time
+
+        now = time.time()
+        cached = _AVAILABILITY_CACHE.get(self.base_url)
+        if cached and now - cached[0] < _AVAILABILITY_TTL:
+            return cached[1]
         try:
             r = httpx.get(f"{self.base_url}/api/tags", timeout=3.0)
-            return r.status_code == 200
+            ok = r.status_code == 200
         except Exception:
-            return False
+            ok = False
+        _AVAILABILITY_CACHE[self.base_url] = (now, ok)
+        return ok
 
     def generate(self, prompt: str, system: str = "") -> LLMResponse:
         payload = {
@@ -93,3 +105,24 @@ def get_provider(preferred: str | None = None) -> BaseProvider:
     if ollama.is_available():
         return ollama
     return FallbackProvider()
+
+
+def get_provider_for(agent_name: str) -> BaseProvider:
+    """Fase 3: provedor do agente, com o modelo próprio dele (OLLAMA_MODEL_<AGENTE>).
+
+    Se o Ollama estiver fora, devolve FallbackProvider — o agente trabalha
+    em modo de desenvolvimento e avisa isso, sem fingir que tem IA operacional.
+    """
+    if settings.llm_provider.lower() == "fallback":
+        return FallbackProvider()
+    ollama = OllamaProvider(model=settings.model_for(agent_name))
+    if ollama.is_available():
+        return ollama
+    return FallbackProvider()
+
+
+def system_mode() -> str:
+    """'operational' só quando há Ollama alcançável; senão 'development'."""
+    if settings.llm_provider.lower() == "fallback":
+        return "development"
+    return "operational" if OllamaProvider().is_available() else "development"

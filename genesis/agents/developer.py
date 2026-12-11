@@ -11,6 +11,8 @@ from .base import AgentResult, BaseAgent
 class DeveloperAgent(BaseAgent):
     name = "developer"
     description = "Auxilia na programação: explica código, sugere implementação e aponta riscos."
+    role = "programador — código limpo, comentado e testável"
+    system_prompt = "Você é o Developer Agent do PROJECT GENESIS. Código limpo, comentado e testável."
     keywords = ("código", "code", "program", "função", "python", "bug", "implement", "crie um", "escreva", "script")
 
     def run(self, task: str, context: dict | None = None) -> AgentResult:

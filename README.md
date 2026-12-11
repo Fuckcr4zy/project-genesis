@@ -116,6 +116,18 @@ Aplicação automática só existe em ambiente isolado — Fase 2.
 Veja **[docs/CELULAR.md](docs/CELULAR.md)** — passo a passo para GitHub Codespaces
 (recomendado, nada instalado no celular) e Termux no Android.
 
+## Fase 3 — Inteligência Coletiva (2026-12-11) ✅
+
+Detalhes em **[docs/FASE3.md](docs/FASE3.md)**. Resumo: colaboração multiagente
+real — Core divide em subtarefas, Research/Developer/Analyst trabalham,
+Critic procura falhas e contradições, Reviewer avalia, Synthesizer consolida.
+Protocolo de mensagens com limites anti-loop (50 mensagens, 3 rodadas),
+memória coletiva (mensagens, decisões, erros; trabalho efêmero vs. conhecimento
+persistente), um modelo Ollama por agente (`OLLAMA_MODEL_<AGENTE>`), modo
+`development` honesto sem Ollama, painel com agentes/estado/histórico/erros.
+**52 testes passando** (eram 26). Uso: `POST /collaborate` ou
+`.venv/bin/python -m genesis.cli --collaborate "sua tarefa"`.
+
 ## Fase 2 — Auditoria (2026-12-11) ✅
 
 Auditoria completa em **[AUDITORIA_FASE2.md](AUDITORIA_FASE2.md)**.
@@ -139,7 +151,8 @@ e dar `git push`).
 
 - **Fase 1 — Fundação:** Core, 4 agentes, Memory SQLite, Evolution (propostas), API, testes, UI simples
 - **Fase 2 — Auditoria (esta):** correções acima, testes de API, Codespaces, instruções para celular
-- **Fase 3 — Orquestração:** LangGraph, pipeline multi-agente, sandbox de testes da Evolution, token de API — *só após validar o Ollama num Codespace*
+- **Fase 3 — Inteligência Coletiva (esta):** colaboração multiagente, Critic + Synthesizer, protocolo de mensagens, memória coletiva, modelo por agente
+- **Fase 4 — Orquestração:** LangGraph, classificador por LLM, sandbox de testes da Evolution, token de API — *só após validar o Ollama com modelo real num Codespace*
 - **Fase 4 — Modelos:** roteamento entre Ollama / modelos locais, avaliação comparativa
 - **Fase 5 — Colaboração:** múltiplas instâncias Genesis trocando memória
 

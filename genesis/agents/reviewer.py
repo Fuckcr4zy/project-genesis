@@ -39,6 +39,8 @@ def check_text(text: str) -> tuple[float, list[str]]:
 class ReviewerAgent(BaseAgent):
     name = "reviewer"
     description = "Verifica erros e inconsistências em textos e código."
+    role = "avaliador — rigoroso e específico sobre qualidade"
+    system_prompt = "Você é o Reviewer Agent do PROJECT GENESIS. Seja rigoroso e específico."
     keywords = ("revise", "review", "verifique", "corrija", "erro", "inconsistência", "qualidade")
 
     def run(self, task: str, context: dict | None = None) -> AgentResult:
