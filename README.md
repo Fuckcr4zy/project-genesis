@@ -127,11 +127,19 @@ que falhava, `run.sh` que quebrava com PEP 668, script de Codespaces que era
 só comentários, e ausência de testes de API. Problemas ainda abertos (7) listados
 na auditoria — nenhum escondido.
 
+## CI — GitHub Actions ✅
+
+Workflow em `.github/workflows/ci.yml`: roda a cada push e PR na `main`,
+em Python 3.11 e 3.12 — `pip check`, compilação e `pytest -q`.
+Validado localmente: **26 passed**. O CI só passa a rodar de verdade
+quando o repositório existir no GitHub (falta criar em github.com/new
+e dar `git push`).
+
 ## Roadmap
 
 - **Fase 1 — Fundação:** Core, 4 agentes, Memory SQLite, Evolution (propostas), API, testes, UI simples
 - **Fase 2 — Auditoria (esta):** correções acima, testes de API, Codespaces, instruções para celular
-- **Fase 3 — Orquestração:** LangGraph, pipeline multi-agente, sandbox de testes da Evolution, token de API, CI no GitHub Actions — *só após validar o Ollama num Codespace*
+- **Fase 3 — Orquestração:** LangGraph, pipeline multi-agente, sandbox de testes da Evolution, token de API — *só após validar o Ollama num Codespace*
 - **Fase 4 — Modelos:** roteamento entre Ollama / modelos locais, avaliação comparativa
 - **Fase 5 — Colaboração:** múltiplas instâncias Genesis trocando memória
 
